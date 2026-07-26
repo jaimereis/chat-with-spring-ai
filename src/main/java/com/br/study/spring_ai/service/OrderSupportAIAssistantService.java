@@ -1,6 +1,11 @@
 package com.br.study.spring_ai.service;
 
+import java.util.List;
+
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import com.br.study.spring_ai.adivisor.AuditTokenUsageAdvisor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -36,8 +41,15 @@ public class OrderSupportAIAssistantService {
     }
 
     public String talkToAISupport(String customerName, String orderId, String customerMessage) {
+        SafeGuardAdvisor safeGuardAdvisor = SafeGuardAdvisor.builder()
+        .sensitiveWords(List.of("senha", "token", "chave privada"))
+        .failureResponse("Não envie dados confidenciais pelo chat.")
+        .order(1)
+        .build();
+
         return openAIChatClient
                 .prompt()
+                .advisors(List.of(new SimpleLoggerAdvisor(), safeGuardAdvisor, new AuditTokenUsageAdvisor()))
                 .system(orderSystemPolicyPrompt)
                 .user(promptUserSpec -> promptUserSpec.text(orderUserPrompt)
                         .param("customerName", customerName)

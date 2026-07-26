@@ -26,3 +26,13 @@ spring:
 
 server:
   port: 9292
+
+logging:
+  level:
+    org:
+      springframework:
+        ai:
+          chat:
+            client:
+              advisor: DEBUG  
+
