@@ -5,10 +5,11 @@ import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
-import com.br.study.spring_ai.adivisor.AuditTokenUsageAdvisor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+
+import com.br.study.spring_ai.config.adivisor.AuditTokenUsageAdvisor;
 
 @Service
 public class OrderSupportAIAssistantService {

@@ -1,4 +1,7 @@
-package com.br.study.spring_ai.adivisor;
+package com.br.study.spring_ai.config.adivisor;
+
+import java.time.Duration;
+import java.time.Instant;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,8 +18,14 @@ public class AuditTokenUsageAdvisor implements CallAdvisor {
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain) {
-       
+
+        Instant inicio = Instant.now();
+        logger.info("Chamando LLM - Horário de início: {}", inicio);
+
         ChatClientResponse chatClientResponse = callAdvisorChain.nextCall(chatClientRequest);
+
+        long duracaoMs = Duration.between(inicio, Instant.now()).toMillis();
+        logger.info("Chamada LLM concluída - Tempo total: {} ms", duracaoMs);
 
         ChatResponse chatResponse = chatClientResponse.chatResponse();
         if (chatResponse != null) {

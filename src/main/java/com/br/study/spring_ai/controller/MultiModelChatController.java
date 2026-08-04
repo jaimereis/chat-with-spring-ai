@@ -27,4 +27,9 @@ public class MultiModelChatController {
         return multiModelChatService.chatWithOllama(message);
     }
 
+    @GetMapping("/chat-memory/openai")
+    public String chatWithOpenAIWithChatMemory(@RequestParam String message, @RequestParam String conversationId) {
+        return multiModelChatService.chatWithOpenAIAndChatMemory(message, conversationId);
+    }
+
 }

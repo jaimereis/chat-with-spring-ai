@@ -1,18 +1,23 @@
 package com.br.study.spring_ai.service;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.stereotype.Service;
+
+import com.br.study.spring_ai.config.adivisor.AuditTokenUsageAdvisor;
 
 @Service
 public class MultiModelChatService {
 
     private final ChatClient openAIChatClient;
     private final ChatClient ollamaChatClient;
+    private final ChatClient openAIChatClientWithChatMemory;
 
-    public MultiModelChatService(ChatClient openAIChatClient, ChatClient ollamaChatClient) {
+    public MultiModelChatService(ChatClient openAIChatClient, ChatClient ollamaChatClient, ChatClient openAIChatClientWithChatMemory) {
         this.openAIChatClient = openAIChatClient;
         this.ollamaChatClient = ollamaChatClient;
+        this.openAIChatClientWithChatMemory = openAIChatClientWithChatMemory;
     }
 
     public String chatWithOpenAI(String message) {
@@ -42,6 +47,15 @@ public class MultiModelChatService {
                         .numCtx(2048)
                         .numPredict(200)
                         .keepAlive("30m"))
+                .call()
+                .content();
+    }
+
+    public String chatWithOpenAIAndChatMemory(String message, String conversationId) {
+        return openAIChatClientWithChatMemory
+                .prompt(message)
+                .advisors(new AuditTokenUsageAdvisor())
+                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call()
                 .content();
     }
